@@ -1,0 +1,22 @@
+{:paths ["src" "."]
+ ;; this makes sure the test runner is available if you jack-in with Babashka
+ ;; so you can eval code in the test namespaces:
+ :deps {io.github.noahtheduke/lazytest {:mvn/version "2.1.0"}
+        io.github.babashka/deps-deploy {:mvn/version "0.0.1"}}
+ :min-bb-version "1.13.222"
+ :tasks
+ {:requires [build]
+
+  test {:doc "Run the test suite."
+        :task (clojure "-M:test" "-m" "lazytest.main")}
+
+  ci {:doc "Run the CI pipeline of tests and build the JAR."
+      :depends [test]
+      :exec-fn build/jar}
+
+  ci:deploy {:doc "Run the CI pipeline and deploy the JAR."
+             :depends [ci]
+             :exec-fn build/deploy}
+
+  install {:doc "Install the JAR locally (run `bb ci` first)."
+           :exec-fn build/install}}}
