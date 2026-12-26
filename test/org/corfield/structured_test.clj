@@ -1,6 +1,8 @@
 (ns org.corfield.structured-test
-  (:require [lazytest.core :refer [defdescribe expect it]]
+  (:require [lazytest.core :refer [defdescribe expect it throws-with-msg?]]
             [org.corfield.structured :as sut])) ; system under test
+
+(set! *warn-on-reflection* true)
 
 (defdescribe fork-all-test
   (it "should produce the results in order"
@@ -65,3 +67,40 @@
     (expect (nil? (sut/with-scope [s (sut/open (sut/joiner :await))]
                     (sut/fork-map s keyword ["a" "b" "c"])
                     (sut/join s))))))
+
+(defdescribe fork-throw-test
+  (it "should throw on join"
+    (try
+      (sut/with-scope [s (sut/open)]
+        (sut/fork s (constantly :a))
+        (sut/fork s (fn [] (throw (ex-info "thrown" {}))))
+        (sut/fork s (constantly :c))
+        (sut/join s))
+      (catch Exception e
+        (expect (= java.util.concurrent.ExecutionException (class e)))
+        (expect (= clojure.lang.ExceptionInfo (class (ex-cause e))))
+        (expect (= "thrown" (ex-message (ex-cause e))))))
+    (try
+      (sut/with-scope [s (sut/open (sut/joiner :all))]
+        (sut/fork s (constantly :a))
+        (sut/fork s (fn [] (throw (ex-info "thrown" {}))))
+        (sut/fork s (constantly :c))
+        (sut/join s))
+      (catch Exception e
+        (expect (= java.util.concurrent.ExecutionException (class e)))
+        (expect (= clojure.lang.ExceptionInfo (class (ex-cause e))))
+        (expect (= "thrown" (ex-message (ex-cause e)))))))
+  (it "returns all subtasks"
+    (let [[a b c]
+          (sut/with-scope [s (sut/open (sut/joiner :collect))]
+            (sut/fork s (constantly :a))
+            (sut/fork s (fn [] (throw (ex-info "thrown" {}))))
+            (sut/fork s (constantly :c))
+            (sut/join s))]
+      (expect (= :success (sut/state a)))
+      (expect (= :a       (sut/result a)))
+      (expect (= :failed  (sut/state b)))
+      (expect (= clojure.lang.ExceptionInfo (class (sut/exception b))))
+      (expect (= "thrown" (ex-message (sut/exception b))))
+      (expect (= :success (sut/state c)))
+      (expect (= :c       (sut/result c))))))

@@ -24,8 +24,21 @@ and then join the scope to wait for all tasks to complete:
 ```clojure
 (with-scope [scope (task/open)]
   (task/fork scope #(do-something))
-  ;;...
+  ;; ...
   (task/join scope))
+```
+
+You can capture the tasks returned by `task/fork` and check their state and get
+their result:
+
+```clojure
+(with-scope [scope (task/open)]
+  (let [task1 (task/fork scope #(do-something))]
+    ;; ...
+    (task/join scope)
+    ;; all tasks succeeded:
+    (println "Task state:" (task/state task1)) ; :success
+    (println "Task produced:" (task/result task1))))
 ```
 
 > Note: requires Java 27 or later for `java.util.concurrent.StructuredTaskScope` and related classes.

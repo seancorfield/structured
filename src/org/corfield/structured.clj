@@ -73,34 +73,39 @@
 ;; Joiner
 
 (defn joiner
-  "Policy can be :all, :any, :await, or :until.
+  "Policy can be `:all`, `:any`, `:await`, `:until`, or `:collect`.
    
-   :until requires a predicate function that is applied to each completed
+   `:until` requires a predicate function that is applied to each completed
    `Subtask` and will short-circuit the scope if the predicate returns true.
+
+   `:collect` is shorthand for `:until (constantly false)` so all `Subtask`s
+   will be returned, regardless of their state.
    
    For the other policies, an exception transforming function may be provided.
    If a task throws an exception, the function will be applied to it, and
    should return an exception with the original exception as its cause.
    
    Policies cause `join` (or `.join`) to return values as follows:
-   :all - a collection of `Subtask` results,
-   :any - a single `Subtask` result,
-   :await - `nil`,
-   :until - a collection of `Subtask` results."
+   `:all` - a collection of successful `Subtask` results (or throw),
+   `:any` - a single successful `Subtask` result (or throw if none succeed),
+   `:await` - `nil` (or throw),
+   `:until` - a collection of `Subtask`s themselves."
   (^StructuredTaskScope$Joiner
    [policy]
    (case policy
      :all (StructuredTaskScope$Joiner/allSuccessfulOrThrow)
      :any (StructuredTaskScope$Joiner/anySuccessfulOrThrow)
      :await (StructuredTaskScope$Joiner/awaitAllSuccessfulOrThrow)
-     :until (throw (IllegalArgumentException. ":until requires a predicate function"))))
+     :until (throw (IllegalArgumentException. ":until requires a predicate function"))
+     :collect (StructuredTaskScope$Joiner/allUntil (constantly false))))
   (^StructuredTaskScope$Joiner
    [policy ex-fn-or-pred]
    (case policy
      :all (StructuredTaskScope$Joiner/allSuccessfulOrThrow ^Function ex-fn-or-pred)
      :any (StructuredTaskScope$Joiner/anySuccessfulOrThrow ^Function ex-fn-or-pred)
      :await (StructuredTaskScope$Joiner/awaitAllSuccessfulOrThrow ^Function ex-fn-or-pred)
-     :until (StructuredTaskScope$Joiner/allUntil ^Predicate ex-fn-or-pred))))
+     :until (StructuredTaskScope$Joiner/allUntil ^Predicate ex-fn-or-pred)
+     :collect (throw (IllegalArgumentException. ":collect does not accept a function")))))
 
 ;; Subtask
 
@@ -109,6 +114,16 @@
    :failed, :success, :unavailable"
   [^StructuredTaskScope$Subtask subtask]
   (keyword (str/lower-case (.name (.state subtask)))))
+
+(defn result
+  "`(.get subtask)` without needing type hints."
+  [^StructuredTaskScope$Subtask subtask]
+  (.get subtask))
+
+(defn exception
+  "`(.exception subtask)` without needing type hints."
+  [^StructuredTaskScope$Subtask subtask]
+  (.exception subtask))
 
 ;; Replacement for with-open, for use with scopes
 
