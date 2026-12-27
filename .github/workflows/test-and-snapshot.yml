@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
-          distribution: 'openjdk'
+          distribution: 'oracle-openjdk'
           java-version: ${{ matrix.java }}
       - name: Setup Clojure
         uses: DeLaGuardo/setup-clojure@e52ec2c2f8881b320830b7ebc95469094a76f063
