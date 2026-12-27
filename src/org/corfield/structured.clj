@@ -3,9 +3,13 @@
 (ns org.corfield.structured
   "Convenience functions and macros for working with StructuredTaskScope."
   (:require [clojure.string :as str])
-  (:import (java.util.concurrent StructuredTaskScope
-                                 StructuredTaskScope$Joiner
-                                 StructuredTaskScope$Subtask)
+  (:import (java.time Duration)
+           (java.util.concurrent
+            StructuredTaskScope
+            StructuredTaskScope$Configuration
+            StructuredTaskScope$Joiner
+            StructuredTaskScope$Subtask
+            ThreadFactory)
            (java.util.function Function Predicate UnaryOperator)))
 
 (set! *warn-on-reflection* true)
@@ -124,6 +128,29 @@
   "`(.exception subtask)` without needing type hints."
   [^StructuredTaskScope$Subtask subtask]
   (.exception subtask))
+
+;; Configuration (UnaryFunction)
+
+(defn op-with-name
+  "Returns a `UnaryOperator` that adds a name to a `Configuration`."
+  ^UnaryOperator
+  [^String name]
+  (fn [^StructuredTaskScope$Configuration configuration]
+    (.withName configuration name)))
+
+(defn op-with-thread-factory
+  "Returns a `UnaryOperator` that adds a thread factory to a `Configuration`."
+  ^UnaryOperator
+  [^ThreadFactory factory]
+  (fn [^StructuredTaskScope$Configuration configuration]
+    (.withThreadFactory configuration factory)))
+
+(defn op-with-timeout
+  "Returns a `UnaryOperator` that adds a timeout to a `Configuration`."
+  ^UnaryOperator
+  [^Duration timeout]
+  (fn [^StructuredTaskScope$Configuration configuration]
+    (.withTimeout configuration timeout)))
 
 ;; Replacement for with-open, for use with scopes
 

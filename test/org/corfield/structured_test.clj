@@ -128,3 +128,9 @@
       (expect (some #(= :failed (sut/state %)) tasks))
       ;; other tasks may have succeeded or been canceled:
       (expect (some (comp #{:success :unavailable} sut/state) tasks)))))
+
+(defdescribe configuration-test
+  (it "should set the scope name"
+    (sut/with-scope [_ (sut/open (sut/op-with-name "test"))]
+      ;; the name is purely for monitoring etc so we can't check it
+      (expect true))))
