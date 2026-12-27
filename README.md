@@ -20,7 +20,17 @@ To use:
 
 > Note: requires Java 27 or later for `java.util.concurrent.StructuredTaskScope` and related classes.
 
+Currently tested against: Temurin 27, OpenJDK 28-ea, OpenJDK 29-ea.
+
 > Note: requires Clojure 1.12 or later (for qualified method interop calls).
+
+Currently tested against: Clojure 1.12.8, Clojure 1.13.0-alpha12.
+
+### Java Documentation
+
+See [Structured Concurrency](https://docs.oracle.com/en/java/javase/27/core/structured-concurrency.html)
+for Oracle's overview of this feature in Java 27, and the
+[Reference Documentation for `StructuredTaskScope`](https://docs.oracle.com/en/java/javase/27/docs/api/java.base/java/util/concurrent/StructuredTaskScope.html) etc.
 
 ### Basic Usage 
 
