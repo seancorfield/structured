@@ -1,4 +1,4 @@
-# org.corfield/structured [![Clojure CI Release](https://github.com/seancorfield/structured/actions/workflows/test-and-release.yml/badge.svg)](https://github.com/seancorfield/structured/actions/workflows/test-and-release.yml) [![Clojure CI Develop](https://github.com/seancorfield/structured/actions/workflows/test-and-snapshot.yml/badge.svg)](https://github.com/seancorfield/structured/actions/workflows/test-and-snapshot.yml) [![Clojure CI Pull Request](https://github.com/seancorfield/structured/actions/workflows/test.yml/badge.svg)](https://github.com/seancorfield/structured/actions/workflows/test.yml)
+# structured [![Clojure CI Release](https://github.com/seancorfield/structured/actions/workflows/test-and-release.yml/badge.svg)](https://github.com/seancorfield/structured/actions/workflows/test-and-release.yml) [![Clojure CI Develop](https://github.com/seancorfield/structured/actions/workflows/test-and-snapshot.yml/badge.svg)](https://github.com/seancorfield/structured/actions/workflows/test-and-snapshot.yml) [![Clojure CI Pull Request](https://github.com/seancorfield/structured/actions/workflows/test.yml/badge.svg)](https://github.com/seancorfield/structured/actions/workflows/test.yml)
 
 A Clojure wrapper for Java's structured concurrency.
 
@@ -9,7 +9,7 @@ A Clojure wrapper for Java's structured concurrency.
 For `deps.edn` under `:deps`:
 
 ```clojure
-org.corfield/structured {:mvn/version "0.0.1-SNAPSHOT"}
+com.github.seancorfield/structured {:mvn/version "0.0.1-SNAPSHOT"}
 ```
 
 To use:
