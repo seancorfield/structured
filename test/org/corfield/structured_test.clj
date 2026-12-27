@@ -4,7 +4,7 @@
 
 (set! *warn-on-reflection* true)
 
-(defdescribe fork-all-test
+(defdescribe join-all-test
   (it "should produce the results in order"
     (expect (= [:a :b :c]
                (sut/with-scope [s (sut/open (sut/joiner :all))]
@@ -25,7 +25,7 @@
                  (sut/fork-map s keyword ["a" "b" "c"])
                  (sut/join s))))))
 
-(defdescribe fork-any-test
+(defdescribe join-any-test
   (it "should produce a single result"
     (expect (contains? #{:a :b :c}
                        (sut/with-scope [s (sut/open (sut/joiner :any))]
@@ -46,7 +46,7 @@
                          (sut/fork-map s keyword ["a" "b" "c"])
                          (sut/join s))))))
 
-(defdescribe fork-await-test
+(defdescribe join-await-test
   (it "should produce no result"
     (expect (nil? (sut/with-scope [s (sut/open)]
                     (sut/fork s (constantly :a))
@@ -79,7 +79,8 @@
       (catch Exception e
         (expect (= java.util.concurrent.ExecutionException (class e)))
         (expect (= clojure.lang.ExceptionInfo (class (ex-cause e))))
-        (expect (= "thrown" (ex-message (ex-cause e))))))
+        (expect (= "thrown" (ex-message (ex-cause e)))))))
+  (it "should throw on join all"
     (try
       (sut/with-scope [s (sut/open (sut/joiner :all))]
         (sut/fork s (constantly :a))
@@ -90,7 +91,7 @@
         (expect (= java.util.concurrent.ExecutionException (class e)))
         (expect (= clojure.lang.ExceptionInfo (class (ex-cause e))))
         (expect (= "thrown" (ex-message (ex-cause e)))))))
-  (it "returns all subtasks"
+  (it "should not throw on join collect"
     (let [[a b c]
           (sut/with-scope [s (sut/open (sut/joiner :collect))]
             (sut/fork s (constantly :a))
@@ -106,7 +107,7 @@
       (expect (= :c       (sut/result c))))))
 
 (defdescribe until-test
-  (it "should return tasks until the predicate is satisfied"
+  (it "should return tasks, stopping when the predicate is satisfied"
     (let [tasks
           (sut/with-scope [s (sut/open (sut/joiner :until #(= :success (sut/state %))))]
             (sut/fork s (constantly :a))

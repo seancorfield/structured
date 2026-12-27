@@ -101,7 +101,7 @@ to `task/open`:
   (task/fork scope #(do-something-else))
   ;; ...
   (let [{:keys [failed success]} (group-by task/state (task/join scope))]
-    (println (count failed) "tasked failed,")
+    (println (count failed) "tasks failed,")
     (println (count success) "tasks succeeded.")))
 ```
 
