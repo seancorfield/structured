@@ -68,6 +68,72 @@ scope have completed successfully and you can get their results.
 
 ### Joiners
 
+The default "join" behavior is to wait for all forked tasks to complete, and
+throw an exception if any of the tasks fail.
+
+`task/join` can return other values if you open the scope with a non-default
+"join" behavior. Those are available through the `task/joiner` function, which
+can be passed a joiner policy, and an optional exception mapping function
+(see below for that).
+
+* `(task/joiner scope :await)` - waits for all tasks to complete successfully, throws on any task faiure (and cancels the remaining tasks), `task/join` will return `nil` (essentially the default behavior of `task/open` without a joiner),
+* `(task/joiner scope :all)` - waits for all tasks to complete successfully, throws on any task failure (and cancels the remaining tasks), `task/join` will return a collection of all the task results,
+* `(task/joiner scope :any)` - waits for any one task to complete successfully, then cancels the remaining tasks, `task/join` will return the result of the first task to complete successfully, throws if no task succeeds,
+* `(task/joiner scope :until pred)` - waits for tasks to complete until the predicate `pred` returns `true` for a task's state and/or result, then cancels the remaining tasks, `task/join` returns a collection of all the tasks, the states of those tasks may be `:failed`, `:success`, or `:unavailable` (use `task/state` to check each task), `pred` is passed a completed task and should use `task/state` to check for `:success` (and maybe call `task/result`) or `:failed` (and maybe call `task/exception`),
+* `(task/joiner scope :collect)` - waits for all tasks to complete, `task/join` returns a collection of all the tasks, equivalent to `(task/joiner :until (constantly false))`.
+
+The joiner returned by `task/joiner` should be passed as the first argument 
+to `task/open`:
+
+```clojure
+(with-scope [scope (task/open (task/joiner scope :all))]
+  (task/fork scope #(do-something))
+  (task/fork scope #(do-something-else))
+  ;; ...
+  (let [results (task/join scope)]
+    ;; results is a vector of all the task results
+    (println "Results:" results)))
+```
+
+```clojure
+(with-scope [scope (task/open (task/joiner scope :collect))]
+  (task/fork scope #(do-something))
+  (task/fork scope #(do-something-else))
+  ;; ...
+  (let [{:keys [failed success]} (group-by task/state (task/join scope))]
+    (println (count failed) "tasked failed,")
+    (println (count success) "tasks succeeded.")))
+```
+
+To summarize, the result of `task/join` depends on the joiner policy for the scope:
+* `:await` - `nil`, throws on any task failure
+* `:all` - `[<result> ...]`, a collection of all task results, throws on any task failure
+* `:any` - `<result>`, a single task results, throws if no task succeeds
+* `:until` - `[<task> ...]`, a collection of all tasks, does not throw
+* `:collect` - `[<task> ...]`, a collection of all tasks, does not throw
+
+The state of a task (from `task/state`) returned by `task/join` for those last two policies may be:
+* `:failed` - the task failed, use `task/exception` to get the exception,
+* `:success` - the task succeeded, use `task/result` to get the result,
+* `:unavailable` - the task was canceled before it completed.
+
+### Forking Multiple Tasks
+
+To make it more convenient to fork multiple tasks, `structured` provides
+two functions: `task/fork-all` and `task/fork-map`.
+
+* `(task/fork-all scope coll)` - given a collection of tasks (functions), forks each task in order,
+* `(task/fork-all scope f1 f2 ...)` - given multiple tasks (functions), forks each task in order,
+* `(task/fork-map scope f coll)` - given a function and a collection, forks a task for each element in the collection, applying the function to it.
+
+```clojure
+(with-scope [scope (task/open (task/joiner scope :all))]
+  (task/fork-map scope calculate [1 2 3])
+  (let [results (task/join scope)]
+    ;; results is [(calculate 1) (calculate 2) (calculate 3)]:
+    (println "Results:" results)))
+```
+
 ### Mapping Exceptions
 
 ### Scope Configuration

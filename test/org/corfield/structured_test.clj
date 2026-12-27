@@ -1,5 +1,5 @@
 (ns org.corfield.structured-test
-  (:require [lazytest.core :refer [defdescribe expect it throws-with-msg?]]
+  (:require [lazytest.core :refer [defdescribe expect it]]
             [org.corfield.structured :as sut])) ; system under test
 
 (set! *warn-on-reflection* true)
@@ -104,3 +104,26 @@
       (expect (= "thrown" (ex-message (sut/exception b))))
       (expect (= :success (sut/state c)))
       (expect (= :c       (sut/result c))))))
+
+(defdescribe until-test
+  (it "should return tasks until the predicate is satisfied"
+    (let [tasks
+          (sut/with-scope [s (sut/open (sut/joiner :until #(= :success (sut/state %))))]
+            (sut/fork s (constantly :a))
+            (sut/fork s (fn [] (throw (ex-info "thrown" {}))))
+            (sut/fork s (constantly :c))
+            (sut/join s))]
+      (expect (= 3 (count tasks)))
+      (expect (some #(= :success (sut/state %)) tasks))
+      ;; other tasks may have failed or been canceled:
+      (expect (some (comp #{:failed :unavailable} sut/state) tasks)))
+    (let [tasks
+          (sut/with-scope [s (sut/open (sut/joiner :until #(= :failed (sut/state %))))]
+            (sut/fork s (constantly :a))
+            (sut/fork s (fn [] (throw (ex-info "thrown" {}))))
+            (sut/fork s (constantly :c))
+            (sut/join s))]
+      (expect (= 3 (count tasks)))
+      (expect (some #(= :failed (sut/state %)) tasks))
+      ;; other tasks may have succeeded or been canceled:
+      (expect (some (comp #{:success :unavailable} sut/state) tasks)))))
