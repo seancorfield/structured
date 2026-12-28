@@ -1,6 +1,8 @@
 (ns org.corfield.structured-test
   (:require [lazytest.core :refer [defdescribe expect it]]
-            [org.corfield.structured :as sut])) ; system under test
+            [org.corfield.structured :as sut]) ; system under test
+  (:import (java.time Duration)
+           (java.util.concurrent Executors)))
 
 (set! *warn-on-reflection* true)
 
@@ -133,4 +135,31 @@
   (it "should set the scope name"
     (sut/with-scope [_ (sut/open (sut/op-with-name "test"))]
       ;; the name is purely for monitoring etc so we can't check it
-      (expect true))))
+      (expect true)))
+  (it "should set a timeout"
+    (sut/with-scope [s (sut/open (sut/joiner :collect)
+                                 (sut/op-with-timeout (Duration/ofMillis 2000)))]
+      ;; long timeout, it succeeds:
+      (sut/fork s (fn [] (Thread/sleep 1000) :done))
+      (let [[task] (sut/join s)]
+        (expect (= :success (sut/state task)))
+        (expect (= :done (sut/result task)))))
+    (sut/with-scope [s (sut/open (sut/joiner :collect)
+                                 (sut/op-with-timeout (Duration/ofMillis 100)))]
+      ;; short timeout, it is canceled:
+      (sut/fork s (fn [] (Thread/sleep 1000) :done))
+      (let [[task] (sut/join s)]
+        (expect (= :unavailable (sut/state task))))))
+  (it "should set the thread factory"
+    (sut/with-scope [s (sut/open (sut/op-with-thread-factory
+                                  (Executors/defaultThreadFactory)))]
+      (let [t (atom nil)]
+        (sut/fork s #(reset! t (.getName (Thread/currentThread))))
+        (sut/join s)
+        (expect (re-find #"pool-\d+-thread-\d+" @t))))
+    (sut/with-scope [s (sut/open (sut/op-with-named-thread-factory
+                                  "test"))]
+      (let [t (atom nil)]
+        (sut/fork s #(reset! t (.getName (Thread/currentThread))))
+        (sut/join s)
+        (expect (re-find #"test-\d+" @t))))))

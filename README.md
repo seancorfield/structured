@@ -138,6 +138,30 @@ two functions: `task/fork-all` and `task/fork-map`.
 
 ### Scope Configuration
 
+A scope's configuration can be modified to give the scope a name, set a timeout
+for forked tasks, and/or provide a different thread factory (than the default
+of a virtual thread factory with unnamed threads).
+
+A scope can be modified when it is opened by passing in a `UnaryOperator`, which
+is applied to the (default) configuration, which returns an updated configuration.
+
+Three operator-returning functions are provided:
+* `task/op-with-name` - sets the scope name,
+* `task/op-with-timeout` - sets the timeout for forked tasks,
+* `task/op-with-thread-factory` - sets the thread factory for forked tasks.
+
+For convenience, `task/op-with-named-thread-factory` creates a thread factory
+that names threads using the given prefix followed by a sequence number.
+
+```clojure
+(with-scope [scope (task/open (task/op-with-timeout (Duration/ofSeconds 5)))]
+  (task/fork scope #(i-might-be-slow))
+  (task/join scope) ; throws if the task exceeds the timeout
+  ;; ...
+  )
+```
+
+
 ## License
 
 Copyright © 2026 Sean Corfield

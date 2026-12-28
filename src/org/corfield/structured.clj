@@ -145,6 +145,16 @@
   (fn [^StructuredTaskScope$Configuration configuration]
     (.withThreadFactory configuration factory)))
 
+(defn op-with-named-thread-factory
+  "Returns a `UnaryOperator` that creates a named (virtual) thread factory 
+   and adds it to a `Configuration`. The `prefix` is used with a `-` to
+   create thread names with an incrementing number suffix."
+  ^UnaryOperator
+  [^String prefix]
+  (fn [^StructuredTaskScope$Configuration configuration]
+    (let [factory (.factory (.name (Thread/ofVirtual) (str prefix "-") 0))]
+      (.withThreadFactory configuration factory))))
+
 (defn op-with-timeout
   "Returns a `UnaryOperator` that adds a timeout to a `Configuration`."
   ^UnaryOperator
