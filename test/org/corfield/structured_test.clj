@@ -70,6 +70,9 @@
                     (sut/fork-map s keyword ["a" "b" "c"])
                     (sut/join s))))))
 
+(defn- wrap-ex [ex]
+  (Exception. "wrapped" ex))
+
 (defdescribe fork-throw-test
   (it "should throw on join"
     (try
@@ -81,6 +84,17 @@
       (catch Exception e
         (expect (= java.util.concurrent.ExecutionException (class e)))
         (expect (= clojure.lang.ExceptionInfo (class (ex-cause e))))
+        (expect (= "thrown" (ex-message (ex-cause e))))))
+    (try
+      (sut/with-scope [s (sut/open (sut/joiner :await wrap-ex))]
+        (sut/fork s (constantly :a))
+        (sut/fork s (fn [] (throw (ex-info "thrown" {}))))
+        (sut/fork s (constantly :c))
+        (sut/join s))
+      (catch Exception e
+        (expect (= Exception (class e)))
+        (expect (= "wrapped" (ex-message e)))
+        (expect (= clojure.lang.ExceptionInfo (class (ex-cause e))))
         (expect (= "thrown" (ex-message (ex-cause e)))))))
   (it "should throw on join all"
     (try
@@ -91,6 +105,17 @@
         (sut/join s))
       (catch Exception e
         (expect (= java.util.concurrent.ExecutionException (class e)))
+        (expect (= clojure.lang.ExceptionInfo (class (ex-cause e))))
+        (expect (= "thrown" (ex-message (ex-cause e))))))
+    (try
+      (sut/with-scope [s (sut/open (sut/joiner :all wrap-ex))]
+        (sut/fork s (constantly :a))
+        (sut/fork s (fn [] (throw (ex-info "thrown" {}))))
+        (sut/fork s (constantly :c))
+        (sut/join s))
+      (catch Exception e
+        (expect (= Exception (class e)))
+        (expect (= "wrapped" (ex-message e)))
         (expect (= clojure.lang.ExceptionInfo (class (ex-cause e))))
         (expect (= "thrown" (ex-message (ex-cause e)))))))
   (it "should not throw on join collect"

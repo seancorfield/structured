@@ -9,7 +9,7 @@ A Clojure wrapper for Java's structured concurrency.
 For `deps.edn` under `:deps`:
 
 ```clojure
-com.github.seancorfield/structured {:mvn/version "0.0.1-SNAPSHOT"}
+com.github.seancorfield/structured {:mvn/version "0.0.1"}
 ```
 
 To use:
@@ -48,7 +48,7 @@ The default behavior here is that `task/join` will wait for all the forked
 tasks to complete (and return `nil`). If any task fails (throws an exception),
 then `task/join` will throw an `ExecutionException`, with the task's exception
 as its cause. That means you could `try`/`catch` around `task/join` and call
-`ex-cause` to get the task's exception.
+`ex-cause` to get the task's exception. 
 
 You can capture the tasks returned by `task/fork` and check their state and get
 their result:
@@ -73,7 +73,7 @@ throw an exception if any of the tasks fail.
 
 `task/join` can return other values if you open the scope with a non-default
 "join" behavior. Those are available through the `task/joiner` function, which
-can be passed a joiner policy, and an optional exception mapping function
+can be passed a joiner policy, and an optional exception wrapping function
 (see below for that).
 
 * `(task/joiner scope :await)` - waits for all tasks to complete successfully, throws on any task faiure (and cancels the remaining tasks), `task/join` will return `nil` (essentially the default behavior of `task/open` without a joiner),
@@ -134,7 +134,29 @@ two functions: `task/fork-all` and `task/fork-map`.
     (println "Results:" results)))
 ```
 
-### Mapping Exceptions
+### Wrapping Exceptions
+
+As noted above, in cases where `task/join` will throw on task failure, the
+task's exception is wrapped in `ExecutionException`. For the `:all`, `:any`,
+and `:await` joiner policies, you can provide an exception wrapping function,
+that will be applied to the task's exception and should return a new exception
+with the task's exception as its argument.
+
+You might want to wrap task failure exceptions with `ex-info` to provide
+more context about the failure:
+
+```clojure
+(with-scope [scope 
+             (task/open 
+              (task/joiner :all #(ex-info "Task failed" {:some data} %)))]
+  (task/fork scope #(do-something))
+  ;; ...
+  (task/join scope))
+```
+
+If `do-something` (or any other forked task) throws an exception, `task/join`
+will now throw a `clojure.lang.ExceptionInfo` with the original exception as
+the cause.
 
 ### Scope Configuration
 
