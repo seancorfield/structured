@@ -13,4 +13,4 @@
   :1.12 {:extra-deps {org.clojure/clojure {:mvn/version "1.12.8"}}}
   :1.13 {:extra-deps {org.clojure/clojure {:mvn/version "1.13.0-alpha12"}}}
 
-  :neil {:project {:version "0.0.0"}}}}
+  :neil {:project {:version "0.0.1"}}}}
