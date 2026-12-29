@@ -1,5 +1,5 @@
 (ns build
-  "next.jdbc's build script. Entirely driven by `bb`."
+  "structured's build script. Entirely driven by `bb`."
   (:require [babashka.deps-deploy :as dd]
             [babashka.tasks :refer [shell]]
             [clojure.tools.build.api :as b]

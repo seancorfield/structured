@@ -85,7 +85,7 @@
    `:collect` is shorthand for `:until (constantly false)` so all `Subtask`s
    will be returned, regardless of their state.
    
-   For the other policies, an exception transforming function may be provided.
+   For the other policies, an exception wrapping function may be provided.
    If a task throws an exception, the function will be applied to it, and
    should return an exception with the original exception as its cause.
    
