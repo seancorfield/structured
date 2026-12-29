@@ -9,7 +9,7 @@ A Clojure wrapper for Java's structured concurrency.
 For `deps.edn` under `:deps`:
 
 ```clojure
-com.github.seancorfield/structured {:mvn/version "0.0.1"}
+com.github.seancorfield/structured {:mvn/version "0.0.2"}
 ```
 
 To use:

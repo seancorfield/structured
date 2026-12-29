@@ -14,7 +14,7 @@
 
 (defn- pom-template [version]
   [[:description "A Clojure wrapper for Java's structured concurrency."]
-   [:url "https://github.com/corfield/structured"]
+   [:url "https://github.com/seancorfield/structured"]
    [:licenses
     [:license
      [:name "Eclipse Public License 2.0"]
@@ -23,9 +23,9 @@
     [:developer
      [:name "Sean Corfield"]]]
    [:scm
-    [:url "https://github.com/corfield/structured"]
-    [:connection "scm:git:https://github.com/corfield/structured.git"]
-    [:developerConnection "scm:git:ssh:git@github.com:corfield/structured.git"]
+    [:url "https://github.com/seancorfield/structured"]
+    [:connection "scm:git:https://github.com/seancorfield/structured.git"]
+    [:developerConnection "scm:git:ssh:git@github.com:seancorfield/structured.git"]
     [:tag (str "v" version)]]])
 
 (defn- jar-opts [opts]
