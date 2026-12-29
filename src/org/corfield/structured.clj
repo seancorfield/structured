@@ -1,7 +1,7 @@
 ;; copyright (c) 2026 Sean Corfield, all rights reserved.
 
 (ns org.corfield.structured
-  "Convenience functions and macros for working with StructuredTaskScope."
+  "Convenience functions and macros for working with `StructuredTaskScope`."
   (:require [clojure.string :as str])
   (:import (java.time Duration)
            (java.util.concurrent
@@ -51,6 +51,8 @@
   "`(.fork scope ^Callable f)`
    
    Forks a new `Subtask` for the function `f` within the given scope.
+
+   Returns a `Subtask`.
    
    We assume all forked functions are `Callable` since every Clojure function
    returns _something_, even if it is `nil`."
@@ -80,7 +82,7 @@
   "Policy can be `:all`, `:any`, `:await`, `:until`, or `:collect`.
    
    `:until` requires a predicate function that is applied to each completed
-   `Subtask` and will short-circuit the scope if the predicate returns true.
+   `Subtask` and will short-circuit the scope if the predicate returns `true`.
 
    `:collect` is shorthand for `:until (constantly false)` so all `Subtask`s
    will be returned, regardless of their state.
@@ -90,10 +92,11 @@
    should return an exception with the original exception as its cause.
    
    Policies cause `join` (or `.join`) to return values as follows:
-   `:all` - a collection of successful `Subtask` results (or throw),
-   `:any` - a single successful `Subtask` result (or throw if none succeed),
-   `:await` - `nil` (or throw),
-   `:until` - a collection of `Subtask`s themselves."
+
+   * `:all` - a collection of successful `Subtask` results (or throw),
+   * `:any` - a single successful `Subtask` result (or throw if none succeed),
+   * `:await` - `nil` (or throw),
+   * `:until` - a collection of `Subtask`s themselves."
   (^StructuredTaskScope$Joiner
    [policy]
    (case policy
@@ -115,7 +118,7 @@
 
 (defn state
   "Like `(.state subtask)` but returns a keyword representing the state:
-   :failed, :success, :unavailable"
+   `:failed`, `:success`, `:unavailable`"
   [^StructuredTaskScope$Subtask subtask]
   (keyword (str/lower-case (.name (.state subtask)))))
 
@@ -132,14 +135,20 @@
 ;; Configuration (UnaryFunction)
 
 (defn op-with-name
-  "Returns a `UnaryOperator` that adds a name to a `Configuration`."
+  "Returns a `UnaryOperator` that adds a name to a `Configuration`.
+   
+   Although the scope will have a name, that is an internal detail and
+   cannot be retrieved from the scope."
   ^UnaryOperator
   [^String name]
   (fn [^StructuredTaskScope$Configuration configuration]
     (.withName configuration name)))
 
 (defn op-with-thread-factory
-  "Returns a `UnaryOperator` that adds a thread factory to a `Configuration`."
+  "Returns a `UnaryOperator` that adds a thread factory to a `Configuration`.
+   
+   This allows you to create scopes that use non-virtual threads, or have
+   other non-default thread configurations."
   ^UnaryOperator
   [^ThreadFactory factory]
   (fn [^StructuredTaskScope$Configuration configuration]
@@ -156,7 +165,10 @@
       (.withThreadFactory configuration factory))))
 
 (defn op-with-timeout
-  "Returns a `UnaryOperator` that adds a timeout to a `Configuration`."
+  "Returns a `UnaryOperator` that adds a timeout to a `Configuration`.
+   
+   Scopes created with this configuration will cause `.join` to timeout if
+   any forked tasks take longer than the specified `Duration`."
   ^UnaryOperator
   [^Duration timeout]
   (fn [^StructuredTaskScope$Configuration configuration]
