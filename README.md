@@ -117,7 +117,7 @@ to `task/open`:
 To summarize, the result of `task/join` depends on the joiner policy for the scope:
 * `:await` - `nil`, throws on any task failure
 * `:all` - `[<result> ...]`, a collection of all task results, throws on any task failure
-* `:any` - `<result>`, a single task results, throws if no task succeeds
+* `:any` - `<result>`, a single task result, throws if no task succeeds
 * `:until` - `[<task> ...]`, a collection of all tasks, does not throw
 * `:collect` - `[<task> ...]`, a collection of all tasks, does not throw
 
@@ -160,7 +160,9 @@ more context about the failure:
               (task/joiner :all #(ex-info "Task failed" {:some data} %)))]
   (task/fork scope #(do-something))
   ;; ...
-  (task/join scope))
+  (task/join scope)
+  ;; ...
+  )
 ```
 
 If `do-something` (or any other forked task) throws an exception, `task/join`
