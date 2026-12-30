@@ -38,14 +38,18 @@
      (task/join s))))
 
 (defn fork-vals
-  "Given a hash map where the values are functions, forks a task for each
-   of them within a new scope (with a default configuration).
+  "Like `update-vals` but forks each application of `f` to the values within
+   a new scope (with a default configuration).
+
+   If `f` is omitted, the default behavior is to treat the value itself as
+   a task (a zero-argument function) to be forked.
    
    Returns a hash map with the same keys, where each value is the result of
    invoking the corresponding function."
-  [m]
-  (with-scope [s (task/open)]
-    (let [tasks (update-vals m #(task/fork s %))]
-      (task/join s)
-      ;; all tasks completed at this point: lift the values
-      (update-vals tasks task/result))))
+  ([m] (fork-vals m #(%)))
+  ([m f]
+   (with-scope [s (task/open)]
+     (let [tasks (update-vals m (fn [v] (task/fork s #(f v))))]
+       (task/join s)
+       ;; all tasks completed at this point: lift the values
+       (update-vals tasks task/result)))))
