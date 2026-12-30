@@ -28,23 +28,15 @@
 
 (defn fork-all
   "Given either two or more functions, or a collection of functions,
-   fork them all in a new scope with the specified policy, which
-   defaults to `:all` if not specified.
+   fork them all in a new scope (with a policy of `:all`).
 
-   Returns the result of the join call, which depends on the policy.
-   For the default of `:all`, returns a collection of results from 
-   invoking each function."
-  ([coll] (fork-all :all coll))
-  ([policy-or-fn coll-or-fn]
-   (if (and (keyword? policy-or-fn) (coll? coll-or-fn))
-     (with-scope [s (task/open (task/joiner policy-or-fn))]
-       (run! #(task/fork s %) coll-or-fn)
-       (task/join s))
-     (fork-all :all policy-or-fn coll-or-fn)))
-  ([policy-or-fn f1 f2 & fs]
-   (if (keyword? policy-or-fn)
-     (fork-all policy-or-fn (into [f1 f2] fs))
-     (fork-all :all (into [policy-or-fn f1 f2] fs)))))
+   Returns a collection of results from invoking each function."
+  ([coll]
+   (with-scope [s (task/open (task/joiner :all))]
+     (run! #(task/fork s %) coll)
+     (task/join s)))
+  ([f1 f2 & fs]
+   (fork-all (into [f1 f2] fs))))
 
 (defn fork-map
   "Given a function and a collection, forks a task for each element of the 
@@ -59,3 +51,16 @@
    (with-scope [s (task/open (task/joiner policy))]
      (run! (fn [v] (task/fork s #(f v))) coll)
      (task/join s))))
+
+(defn fork-vals
+  "Given a hash map where the values are functions, forks a task for each
+   of them within a new scope (with a default configuration).
+   
+   Returns a hash map with the same keys, where each value is the result of
+   invoking the corresponding function."
+  [m]
+  (with-scope [s (task/open)]
+    (let [tasks (update-vals m #(task/fork s %))]
+      (task/join s)
+      ;; all tasks completed at this point: lift the values
+      (update-vals tasks task/result))))
