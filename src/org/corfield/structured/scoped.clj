@@ -11,21 +11,6 @@
 
 (set! *warn-on-reflection* true)
 
-(defn fork
-  "Fork and join a single task (function), within a new scope, using the 
-   specified policy, which defaults to `:any`.
-   
-   Returns the result of the join call, which depends on the policy.
-   For the default of `:any`, returns a single result from invoking `f`.
-   
-   We assume all forked functions are `Callable` since every Clojure function
-   returns _something_, even if it is `nil`."
-  ([f] (fork :any f))
-  ([policy f]
-   (with-scope [s (task/open (task/joiner policy))]
-     (task/fork s f)
-     (task/join s))))
-
 (defn fork-all
   "Given either two or more functions, or a collection of functions,
    fork them all in a new scope (with a policy of `:all`).
