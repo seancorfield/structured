@@ -1,3 +1,5 @@
+;; copyright (c) 2026 Sean Corfield, all rights reserved.
+
 (ns org.corfield.structured-test
   (:require [lazytest.core :refer [defdescribe expect it]]
             [org.corfield.structured :as sut]) ; system under test
