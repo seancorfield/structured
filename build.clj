@@ -5,7 +5,7 @@
             [clojure.tools.build.api :as b]
             [clojure.tools.deps.edn :as deps]))
 
-(def lib 'com.github.seancorfield/structured)
+(def lib 'org.corfield/structured)
 (def version (-> (deps/project-deps) :aliases :neil :project :version))
 (def snapshot
   (let [[_ m-m rel] (re-find #"(.*)\.(\d+)$" version)]
