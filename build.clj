@@ -56,6 +56,8 @@
   {:org.babashka/cli {:spec {:snapshot {:coerce :boolean}}}}
   [opts]
   (let [{:keys [jar-file] :as opts} (jar-opts opts)]
+    (when-not (:snapshot opts) ; to try to avoid deploying while a snapshot is in progress:
+      (Thread/sleep (* 1 60 1000)))
     (dd/deploy {:installer :remote :artifact (b/resolve-path jar-file)
                 :pom-file (b/pom-path (select-keys opts [:lib :class-dir]))}))
   opts)
