@@ -4,9 +4,9 @@
   "Higher-level abstractions for structured concurrency, building on
    org.corfield.structured. EXPERIMENTAL.
    
-   Functions here accept a joiner policy instead of a scope, open a new
-   scope with that joiner, fork tasks as needed, and then return the
-   result of the join call."
+   Functions here open a new scope, fork tasks as needed, and then 
+   close the scope and return a result, usually of the `join` call.
+   Some functions accept a joiner policy to use with the managed scope."
   (:require [org.corfield.structured :as task :refer [with-scope]]))
 
 (set! *warn-on-reflection* true)
