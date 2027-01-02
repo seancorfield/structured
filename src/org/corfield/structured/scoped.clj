@@ -3,10 +3,12 @@
 (ns org.corfield.structured.scoped
   "Higher-level abstractions for structured concurrency, building on
    org.corfield.structured. EXPERIMENTAL.
-   
-   Functions here open a new scope, fork tasks as needed, and then 
-   close the scope and return a result, usually of the `join` call.
-   Some functions accept a joiner policy to use with the managed scope."
+    
+   Functions here open a new scope, fork tasks as needed, call join,
+   and then return an appropriate result, often the result of the join call.
+    
+   Some functions accept a joiner policy, which determines how task results
+   are combined and returned."
   (:require [org.corfield.structured :as task :refer [with-scope]]))
 
 (set! *warn-on-reflection* true)
